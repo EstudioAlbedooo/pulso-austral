@@ -32,6 +32,16 @@ jobs:
       - name: Instalar
         run: pip install -r robot/requirements.txt
 
+      - name: Calcular parámetros desde ACOLITE (si la semana trae acolite/)
+        run: |
+          for d in entrada/*/acolite; do
+            [ -d "$d" ] || continue
+            semana=$(basename "$(dirname "$d")")
+            if [ ! -f "entrada/$semana/sitios.xlsx" ]; then
+              python robot/parametros.py --semana "$semana"
+            fi
+          done
+
       - name: Revisar datos y generar mapas
         run: python robot/construir.py
 
@@ -41,9 +51,9 @@ jobs:
 
       - name: Guardar resultado
         run: |
-          git add sitio
+          git add -A sitio entrada
           if git diff --cached --quiet; then
-            echo "Sin cambios en sitio/."
+            echo "Sin cambios."
             exit 0
           fi
           git config user.name "robot-pulso-austral"

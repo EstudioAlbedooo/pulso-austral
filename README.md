@@ -9,6 +9,11 @@ Plataforma de Estudio Albedo sobre la calidad del agua en Magallanes y la penín
 | `plantillas/` | `sitios_plantilla.xlsx`, la planilla para rellenar cada semana. |
 | `robot/` | `construir.py`: revisa los datos y genera los mapas. Corre solo en GitHub Actions. |
 
+## Dos formas de preparar una semana
+
+- **A. Desde ACOLITE (recomendado):** en tu computador, `python robot/parametros.py --semana 2026-S51 --acolite /ruta/salida_acolite` calcula FU, Secchi, Chl-a y el resto, y deja `entrada/2026-S51/` lista (planilla + recortes). También puedes subir los GeoTIFF de ACOLITE a `entrada/2026-S51/acolite/` y el robot lo hace en GitHub (archivos de menos de 25 MB cada uno). Métodos en `robot/METODOS.md`; calibración en `robot/calibracion.json`; polígonos en `entrada/poligonos.geojson`.
+- **B. A mano:** rellenas `plantillas/sitios_plantilla.xlsx` y subes tus propios GeoTIFF.
+
 ## Publicar una semana
 
 1. Copia `plantillas/sitios_plantilla.xlsx` como `sitios.xlsx` y rellénala.

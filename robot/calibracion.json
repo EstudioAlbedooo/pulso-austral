@@ -1,0 +1,7 @@
+{
+  "_nota": "Ajustes de Ximena. y = a·x + b aplica tu calibración de terreno sobre el producto satelital. 'activo': false = no se calcula hasta que definas coeficientes.",
+  "secchi": {"a": 1.0, "b": 0.0, "_nota": "Sobre p3qaa_zSD de ACOLITE o Lee et al. (2015). Ajusta con tus discos Secchi."},
+  "chla": {"producto": "chl_re_mishra", "a": 1.0, "b": 0.0, "_nota": "Nombre del producto L2W de ACOLITE (chl_oc3, chl_re_mishra, chl_re_gons…) y tu ajuste con muestras."},
+  "cdom": {"activo": false, "bandas": [665, 492], "a": null, "b": null, "_nota": "a_cdom(440) = a·(Rrs[b1]/Rrs[b2])^b. Ajusta a y b con tus muestras de CDOM."},
+  "fan": {"activo": false, "b0": null, "b1": null, "b2": null, "_nota": "Probabilidad (%) = 100/(1+exp(-(b0 + b1·ln Chl-a + b2·TSM))). Provisional: define el modelo con tus registros de floraciones."}
+}

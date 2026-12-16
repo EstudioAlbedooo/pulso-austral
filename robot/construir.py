@@ -245,6 +245,7 @@ def main() -> int:
     semanas = [s for s in (leer_planilla(c, errores) for c in carpetas[-SEMANAS_VISIBLES:]) if s]
     ultima = carpetas[-1]
     capas = {}
+    avisos = []
     if semanas and not errores:
         for semana, carpeta in zip(semanas, carpetas[-SEMANAS_VISIBLES:]):
             nro = int(SEMANA_RE.match(carpeta.name).group(2))
@@ -253,7 +254,9 @@ def main() -> int:
                 archivos = tifs(carpeta, var)
                 if not archivos:
                     if carpeta == ultima:
-                        errores.agregar(carpeta.name, f"falta {var}.tif (o {var}_<polígono>.tif)")
+                        avisos.append(f"- {carpeta.name}: sin mapa de {var} (la capa queda vacía)")
+                        _, alto = lienzo()
+                        capas[f"{var}-{nro}.png"] = np.full((alto, ANCHO_PNG), np.nan, dtype="float32")
                     continue
                 capas[f"{var}-{nro}.png"] = mosaico(archivos, errores)
 
@@ -281,7 +284,7 @@ def main() -> int:
             "fu": [x.get("fu") for x in serie],
             "secchi": [x.get("secchi") for x in serie],
             "chla": hoy.get("chla"), "cdom": hoy.get("cdom"), "tsm": hoy.get("tsm"),
-            "fan": hoy.get("fan") if hoy.get("fan") is not None else 0,
+            "fan": hoy.get("fan"),
             "fecha": hoy.get("fecha"), "nota": hoy.get("nota"),
         }
 
@@ -291,6 +294,8 @@ def main() -> int:
     for k, p in datos["places"].items():
         fila = [p["name"], p["fu"][-1], p["secchi"][-1], p["chla"], p["cdom"], p["tsm"], p["fan"]]
         resumen.append("| " + " | ".join("sin dato" if v is None else str(v) for v in fila) + " |")
+    if avisos:
+        resumen += ["", "Avisos:", *avisos]
     INFORME.write_text("\n".join(resumen) + "\n", encoding="utf-8")
     print(INFORME.read_text(encoding="utf-8"))
     if solo_revisar:
