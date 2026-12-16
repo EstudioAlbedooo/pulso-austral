@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><title>Dron</title>
+<g fill="none" stroke="#15191B" stroke-width="1.6" stroke-linecap="round">
+<line x1="34" y1="34" x2="86" y2="86"/><line x1="86" y1="34" x2="34" y2="86"/>
+<circle cx="30" cy="30" r="17"/><circle cx="90" cy="30" r="17"/><circle cx="30" cy="90" r="17"/><circle cx="90" cy="90" r="17"/>
+<line x1="20" y1="30" x2="40" y2="30" stroke-width="2.4"/><line x1="80" y1="30" x2="100" y2="30" stroke-width="2.4"/><line x1="20" y1="90" x2="40" y2="90" stroke-width="2.4"/><line x1="80" y1="90" x2="100" y2="90" stroke-width="2.4"/>
+</g>
+<rect x="47" y="47" width="26" height="26" rx="3" fill="#1F3A44" stroke="#15191B" stroke-width="1.6"/>
+<circle cx="60" cy="60" r="5" fill="#F3EEE2" stroke="#15191B" stroke-width="1.2"/>
+<circle cx="30" cy="30" r="2.2" fill="#15191B"/><circle cx="90" cy="30" r="2.2" fill="#15191B"/><circle cx="30" cy="90" r="2.2" fill="#15191B"/><circle cx="90" cy="90" r="2.2" fill="#15191B"/>
+</svg>

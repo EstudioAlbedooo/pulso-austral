@@ -1,0 +1,52 @@
+name: Robot semanal
+
+# Corre cuando subes una carpeta a entrada/ (en cualquier rama) o al presionar
+# "Run workflow" en la pestaña Actions. Revisa tus datos, genera los mapas y
+# guarda el resultado en sitio/; Netlify lo publica (vista previa o página real).
+on:
+  push:
+    paths:
+      - "entrada/**"
+      - "robot/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: robot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: robot/requirements.txt
+
+      - name: Instalar
+        run: pip install -r robot/requirements.txt
+
+      - name: Revisar datos y generar mapas
+        run: python robot/construir.py
+
+      - name: Resumen
+        if: always()
+        run: cat robot/informe.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Guardar resultado
+        run: |
+          git add sitio
+          if git diff --cached --quiet; then
+            echo "Sin cambios en sitio/."
+            exit 0
+          fi
+          git config user.name "robot-pulso-austral"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Robot: datos y mapas de $(ls entrada | grep -v '^_' | grep -v README | sort | tail -1)"
+          git push

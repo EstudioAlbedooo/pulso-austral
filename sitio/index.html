@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso austral · Estudio Albedo: demo</title>
+<meta name="claude:search" content="Demo navegable de una plataforma sobre la calidad del agua en Magallanes y la península antártica. Se explora un mapa interactivo con el color del agua (escala Forel-Ule), transparencia y variables de suscripción, se revisan fichas de lugares y planes de suscripción. Disponible en español, inglés y francés. Estética de cuaderno de campo: papel claro, tipografía Courier y Palatino, mapas tramados con el color medido del agua.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="maplibre-gl.css" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F3EEE2;--paper:#F8F4EA;--deep:#EAE3D3;--ink:#15191B;--q:#3B4245;--q2:#4E5558;--rust:#D8572A;--blue:#1B4B8F;--fiordo:#1F3A44;--glaciar:#9FC4C2;--serif:'Palatino Linotype',Palatino,'Book Antiqua','TeX Gyre Pagella','EB Garamond',Georgia,serif;--mono:'Courier Prime','Courier New',monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 var(--mono);overflow-x:clip}
+p{max-width:62ch}
+a{color:var(--fiordo)}button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--fiordo);outline-offset:2px}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}.ser{font-family:var(--serif);font-style:italic}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:clamp(16px,4vw,48px)}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;padding-block:22px}
+header{border-bottom:1px solid rgba(21,25,27,.18)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+nav{display:flex;flex-wrap:wrap;gap:8px 32px}nav a{color:var(--ink);text-decoration:none;font-size:12px;text-transform:uppercase;letter-spacing:.12em}nav a:hover{color:var(--fiordo);text-decoration:underline;text-underline-offset:5px}
+.sw{display:flex;align-items:center;gap:10px;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:none;border:1px solid var(--ink);border-radius:2px;padding:8px 14px;min-height:44px}
+.sw i{width:34px;height:20px;border-radius:10px;background:#B9BDC0;position:relative;transition:.2s}
+.sw i::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.sw[aria-pressed=true] i{background:var(--fiordo)}.sw[aria-pressed=true] i::after{left:16px}
+.alert{background:var(--deep);color:var(--ink);border-bottom:1px solid rgba(21,25,27,.18)}.alert .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-block:14px;font-size:13px}
+.alert b{font:700 11px var(--mono);letter-spacing:.14em;display:inline-flex;align-items:center;gap:8px}.alert b::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--rust)}.alert a{color:var(--ink);font-weight:700}
+.hero{display:flex;flex-wrap:wrap;gap:72px;align-items:center;padding-block:clamp(72px,10vw,128px) clamp(64px,9vw,112px)}
+.hero>div{flex:1 1 520px}
+h1{font-family:var(--serif);font-size:clamp(40px,5.4vw,70px);line-height:1.04;font-weight:400;letter-spacing:-.01em;margin:20px 0 20px}
+h2{font-family:var(--serif);font-size:clamp(30px,3.6vw,44px);line-height:1.1;font-weight:400;margin:0}
+.sub{font:italic 20px/1.4 var(--serif);color:var(--fiordo);margin:10px 0 0}
+.kick{font-size:11px;letter-spacing:.14em;color:var(--q2)}
+.lead{font-size:16px;line-height:1.8;max-width:54ch;margin:28px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:2px;font:700 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+.btn.p{background:var(--ink);border-color:var(--ink);color:var(--paper)}.btn.d{background:var(--ink);color:var(--paper)}.btn.l{background:transparent;color:var(--ink);border-color:var(--ink)}.plan.f .btn.l{background:var(--ink);color:var(--paper)}
+.ringf{flex:1 1 460px;margin:0;display:flex;flex-direction:column;align-items:center;gap:14px}
+#ring{width:min(560px,92vw);aspect-ratio:1;touch-action:pan-y}
+.ringf figcaption{display:flex;flex-wrap:wrap;gap:14px 16px;align-items:center;justify-content:center;max-width:500px;font-size:13px;color:var(--q);text-align:center}
+#play[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.como2{display:flex;flex-wrap:wrap;gap:72px;align-items:center;margin-top:56px}.como2 .cols{flex:1 1 520px;margin:0}
+.disc{flex:0 1 400px;width:min(400px,82vw);aspect-ratio:1;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);touch-action:pan-y}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s ease}.rv.in{opacity:1;transform:none}
+.num{font:400 clamp(56px,7vw,96px)/.9 var(--mono);letter-spacing:-.03em}
+.num small{display:block;font:12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:0;margin-top:10px}
+.band{background:var(--paper);border-block:1px solid rgba(21,25,27,.18)}
+.sec{padding-block:clamp(80px,10vw,128px)}
+.app{display:flex;flex-wrap:wrap;gap:48px;padding-block:clamp(72px,9vw,112px)}
+.side{flex:1 1 320px;max-width:380px;display:flex;flex-direction:column;gap:32px}
+.side h3{font:700 11px var(--mono);letter-spacing:.14em;margin:0 0 12px;color:var(--q2)}
+.vars{display:flex;flex-direction:column;gap:8px}
+.vars button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;padding:8px 14px;border:1px solid var(--ink);background:var(--bg);text-align:left;font-size:13px}
+.vars button[aria-pressed=true]{background:var(--fiordo);border-color:var(--fiordo);color:var(--paper)}
+.vars span{font:11px var(--mono);letter-spacing:.08em}
+.ramp{height:20px;border:1px solid var(--ink)}.rl{display:flex;justify-content:space-between;font:12px var(--mono);margin-top:4px}
+.weeks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.weeks button{min-height:44px;border:1px solid var(--ink);background:var(--bg);font:13px var(--mono)}
+.weeks button[aria-pressed=true]{background:var(--fiordo);border-color:var(--fiordo);color:var(--paper)}.weeks button:disabled{opacity:.35;cursor:not-allowed}
+.words{border-top:1px solid rgba(21,25,27,.3);padding-top:20px;font-size:13px;line-height:1.8}
+.mapbox{flex:999 1 560px;position:relative;border:1px solid var(--ink);min-height:680px;background:var(--bg)}
+#map{position:absolute;inset:0}
+.lock{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(243,238,226,.82);backdrop-filter:blur(6px);z-index:3;padding:20px}
+.lock.on{display:flex}
+.lock div{background:var(--paper);border:2px solid var(--ink);padding:24px;max-width:380px;display:flex;flex-direction:column;gap:12px}
+.mk{font:700 12px var(--mono);background:var(--paper);border:1.5px solid var(--ink);padding:3px 8px;white-space:nowrap;cursor:pointer}
+.mk.r{background:var(--rust);border-color:var(--ink);color:var(--ink)}
+.cap{font-size:12px;color:var(--q2);margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px;margin-top:48px}
+.card{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:28px;border:1px solid rgba(21,25,27,.35);background:var(--paper);text-align:left;min-height:220px;gap:14px}
+.card:hover{border-color:var(--ink)}.dot{width:46px;height:46px;border-radius:50%;border:1px solid var(--ink)}
+.card strong{font-family:var(--serif);font-size:22px;font-weight:400;line-height:1.15}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:40px;margin-top:28px}
+.cols div{border-top:1px solid rgba(21,25,27,.3);padding-top:20px}.cols h3{font-family:var(--serif);font-size:24px;font-weight:400;margin:8px 0 10px}.cols img{width:84px;height:84px;object-fit:contain;display:block;margin-bottom:6px}
+.cols p{margin:0;color:var(--q);font-size:14px}
+.dark{background:var(--deep);color:var(--ink);border-top:1px solid rgba(21,25,27,.18)}.iso{height:180px;background:url(marca/isolineas-suave.svg) center/1400px auto var(--deep);border-bottom:1px solid rgba(21,25,27,.18)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px;margin-top:56px}
+.plan{border:1px solid rgba(21,25,27,.35);background:var(--paper);padding:36px 32px;display:flex;flex-direction:column;gap:16px}
+.plan.f{border:1.5px solid var(--ink)}.plan.c{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:16px 40px}.plan.c>div{flex:1 1 220px;display:flex;flex-direction:column;gap:10px}.plan.c p{flex:3 1 420px}.plan.c .btn{margin-top:0}.plan h3{font-family:var(--serif);font-size:30px;line-height:1.15;font-weight:400;margin:0}.plan p{margin:0;color:var(--q);font-size:14px}.plan .btn{margin-top:auto}.plan .mono{font-size:12px;color:var(--fiordo)}
+dialog{border:2px solid var(--ink);padding:0;max-width:min(760px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(20,21,22,.5)}
+.dlg{padding:36px;display:flex;flex-direction:column;gap:24px}
+.x{align-self:flex-end;border:1px solid var(--ink);background:none;min-width:44px;min-height:44px;font-size:20px}
+.hist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:170px;border-bottom:1px solid var(--ink)}
+.hist div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font:12px var(--mono)}
+.hist i{display:block;width:100%;border:1px solid var(--ink)}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.met div{border:1px solid var(--ink);padding:14px;display:flex;flex-direction:column;gap:4px}
+.met b{font:400 30px var(--mono)}.met.blur b{filter:blur(8px);user-select:none}
+footer{border-top:1px solid rgba(21,25,27,.18)}footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px;padding-block:56px;font-size:12px;color:var(--q)}
+.maplibregl-ctrl-attrib{font-size:11px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.langs{display:flex;flex-wrap:wrap;gap:4px}.langs button{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(21,25,27,.35);background:none;padding:6px 10px;min-height:36px}
+.langs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.note{background:var(--deep);border-bottom:1px solid rgba(21,25,27,.18)}.note .wrap{padding-block:12px;font-size:13px}
+.snd{font-size:12px;line-height:1.7;color:var(--q2);max-width:500px;text-align:center;margin:0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#top"><img src="marca/logo.png" alt="Estudio Albedo" style="height:56px;width:auto"><span class="mono" style="font-size:12px;border-left:1px solid var(--ink);padding-left:12px">Pulso austral</span></a>
+  <nav aria-label="Principal"><a href="#mapa" data-t="nav_map"></a><a href="#lugares" data-t="nav_places"></a><a href="#como" data-t="nav_how"></a><a href="#planes" data-t="nav_plans"></a></nav>
+  <div class="langs" role="group" id="langs" data-ta="aria-label:lang"></div>
+  <button class="sw" id="sub" aria-pressed="false"><i></i><span data-t="sub_toggle"></span></button>
+</div></header>
+<div class="note" id="note" hidden><div class="wrap" id="noteT"></div></div>
+<div class="alert" id="top"><div class="wrap"><b data-t="alert_tag"></b><span data-t="alert_text"></span><a href="#mapa" data-go="almirantazgo" data-t="alert_link"></a></div></div>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <span class="mono kick" data-t="kick"></span>
+    <h1 data-t="h1"></h1>
+    <p class="sub" style="font-size:22px;margin:0" data-alt="h1"></p>
+    <p class="lead" data-t="lead"></p>
+    <div class="btns"><a class="btn p" href="#mapa" data-t="btn_explore"></a><a class="btn" href="#planes" data-t="btn_plans"></a></div>
+  </div>
+  <figure class="ringf"><canvas id="ring" width="600" height="600" role="img" data-ta="aria-label:ring_aria"></canvas>
+  <figcaption><button class="btn" id="play" aria-pressed="false"></button><span data-t="ring_caption"></span><p class="snd" data-t="sound_note"></p><span class="mono" id="now" style="font-size:12px;color:var(--q2)"></span></figcaption></figure>
+</section>
+
+<section class="band" id="mapa"><div class="wrap app rv">
+  <aside class="side">
+    <div><h2 data-t="map_h2"></h2><p style="margin:14px 0 0;color:var(--q);font-size:13px" data-t="map_p"></p></div>
+    <div><h3 data-t="h_var"></h3><div class="vars" id="vars"></div></div>
+    <div><h3 id="lgT"></h3><div class="ramp" id="ramp"></div><div class="rl" id="rl"></div></div>
+    <div><h3 data-t="h_week"></h3><div class="weeks" id="weeks"></div><p class="cap" id="wkc"></p></div>
+    <div class="words"><h3 data-t="h_words"></h3><p id="words" style="margin:0"></p></div>
+  </aside>
+  <div class="mapbox">
+    <div id="map" role="img" data-ta="aria-label:map_aria"></div>
+    <div class="lock" id="lock"><div><span class="mono" style="font-size:12px" data-t="circle"></span><p style="margin:0;font-size:15px" id="lockT"></p><a class="btn d" href="#planes" data-t="btn_plans"></a><button class="btn" data-sub data-t="lock_try"></button></div></div>
+  </div>
+</div></section>
+
+<section class="wrap sec" id="lugares">
+  <h2 data-t="places_h2"></h2>
+  <div class="cards rv" id="cards"></div>
+</section>
+
+<section class="band" id="como"><div class="wrap sec">
+  <h2 data-t="how_h2"></h2>
+  <div class="como2"><canvas id="live" class="disc rv" width="520" height="520" role="img" data-ta="aria-label:live_aria"></canvas>
+  <div class="cols rv">
+    <div><img src="marca/cruz-del-sur.png" alt=""><span class="mono kick" data-t="how1_k"></span><h3 data-t="how1_h"></h3><p data-t="how1_p"></p></div>
+    <div><img src="marca/dron.svg" alt=""><span class="mono kick" data-t="how4_k"></span><h3 data-t="how4_h"></h3><p data-t="how4_p"></p></div>
+    <div><img src="marca/radiometro.svg" alt=""><span class="mono kick" data-t="how5_k"></span><h3 data-t="how5_h"></h3><p data-t="how5_p"></p></div>
+    <div><img src="marca/disco-secchi.png" alt=""><span class="mono kick" data-t="how2_k"></span><h3 data-t="how2_h"></h3><p data-t="how2_p"></p></div>
+    <div><img src="marca/diatomea.png" alt=""><span class="mono kick" data-t="how3_k"></span><h3 data-t="how3_h"></h3><p data-t="how3_p"></p></div>
+  </div></div>
+</div></section>
+
+<section class="dark" id="planes"><div class="iso" aria-hidden="true"></div><div class="wrap sec">
+  <h2 data-t="plans_h2"></h2>
+  <p class="sub" data-alt="plans_h2"></p>
+  <div class="plans rv">
+    <div class="plan"><h3 data-t="plan1"></h3><span class="mono" data-t="plan1_price"></span><p data-t="plan1_p"></p><button class="btn l" data-pay="plan1" data-t="plan1_btn"></button></div>
+    <div class="plan f"><span class="mono" style="font-size:11px;letter-spacing:.14em;color:var(--q2)" data-t="recommended"></span><h3 data-t="plan2"></h3><span class="mono" data-t="plan2_price"></span><p data-t="plan2_p"></p><button class="btn l" data-pay="plan2" data-t="plan2_btn"></button></div>
+    <div class="plan"><h3 data-t="plan3"></h3><span class="mono" data-t="plan3_price"></span><p data-t="plan3_p"></p><button class="btn l" data-pay="plan3" data-t="plan3_btn"></button></div>
+    <div class="plan"><h3 data-t="plan4"></h3><span class="mono" data-t="plan4_price"></span><p data-t="plan4_p"></p><button class="btn l" data-pay="plan4" data-t="plan4_btn"></button></div>
+    <div class="plan c"><div><h3 data-t="plan5"></h3><span class="mono" data-t="plan5_price"></span></div><p data-t="plan5_p"></p><button class="btn l" data-pay="plan5" data-t="plan5_btn"></button></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap"><span style="display:flex;align-items:center;gap:16px"><img src="marca/sello.png" data-ta="alt:seal_alt" style="width:84px;height:84px"><span><span class="ser" style="font-size:22px;color:var(--ink)" data-t="motto"></span><br><span data-t="foot"></span></span></span><span class="mono" style="font-size:11px" data-t="foot_meta"></span></div></footer>
+
+<dialog id="dlg"><div class="dlg" id="dlgB"></div></dialog>
+
+<script src="textos.js"></script>
+<script src="maplibre-gl.js"></script>
+<script>
+{
+const FU=['#2158bc','#316dc5','#327cbb','#4b80a0','#568f96','#6d9298','#698c86','#759e72','#7ba654','#7dae38','#94b660','#9bb86a','#a5bc76','#a4bc85','#b2b996','#b3b96f','#a49d5d','#9d8a3c','#8f7c2f','#847230','#8a5f33'];
+/* Longitud de onda dominante de cada clase Forel-Ule, en nm. Calculada desde las coordenadas cromáticas de Novoa et al. (2013, Ocean Science 9:477)
+   con el observador estándar CIE 1931 2° y blanco x=y=1/3. */
+const WL=[473,477,483,488,491,499,519,542,556,562,566,568,568,569,571,572,574,576,579,580,583];
+/* Del color al sonido: frecuencia de la luz (c / λ) bajada 40 octavas (÷ 2^40). FU 1 → 576 Hz, FU 21 → 468 Hz. */
+const hz=fu=>299792458/(WL[fu-1]*1e-9)/2**40;
+/* Un ciclo de seis semanas dura 5,4 s (0,9 s por semana): todo lo que respira en la página sigue ese ciclo. */
+const BEAT=900,CYCLE=6*BEAT;
+const TX=window.TEXTOS,VIDS=['fu','secchi','chla','cdom','tsm','fan'];
+const V={fu:{open:1,ramp:`linear-gradient(90deg,${FU.join(',')})`},secchi:{open:1,ramp:'linear-gradient(90deg,#1c1d1f,#6e7378,#f4f4f2)'},
+ chla:{open:0,ramp:'linear-gradient(90deg,#f3f1c4,#a7d06c,#3d8a4a,#0f3d2e)',lab:['0.05','1','8 mg/m³']},cdom:{open:0,ramp:'linear-gradient(90deg,#eef0ee,#c9a46a,#6b4423)',lab:['0','0.3','0.6 m⁻¹']},
+ tsm:{open:0,ramp:'linear-gradient(90deg,#1f3b8f,#5b8fd6,#e8e4d8,#e09a5b,#a8321a)',lab:['-1.5 °C','4.5','11 °C']},fan:{open:0,ramp:'linear-gradient(90deg,#e4e6e6,#e8b49a,#c2401f,#6e1c0b)',lab:['0 %','50 %','100 %']}};
+const S={v:'fu',w:50,sub:false,data:null,lang:'es'};
+/* ?lang=en abre la página en ese idioma: sirve para enviar el enlace a quien lea en otro idioma */
+try{const q=new URLSearchParams(location.search).get('lang');if(q&&TX[q])S.lang=q}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* T: texto en el idioma elegido; si falta, en español */
+const L=()=>TX[S.lang]&&!TX[S.lang]._pending?TX[S.lang]:TX.es;
+const T=(k,o)=>{let s=L()[k]??TX.es[k]??k;if(o)for(const [a,b] of Object.entries(o))s=String(s).split('{'+a+'}').join(b);return s};
+const PN=k=>(L().pn||{})[k]||(TX.es.pn||{})[k]||S.data.places[k].name;
+const url=f=>new URL(f,location.href).href;
+const img=()=>url(S.v==='fu'?`fu-${S.w}.png`:`${S.v}-${(S.data&&S.data.ultima||50)}.png`);
+let map=null,markers=[];
+
+function lang(){
+  const l=L();document.documentElement.lang=l._html;
+  $('langs').innerHTML=Object.entries(TX).map(([k,x])=>`<button data-lang="${k}" aria-pressed="${k===S.lang}" lang="${x._html}">${x._name}</button>`).join('');
+  const pend=TX[S.lang]._pending;$('note').hidden=!pend;$('noteT').textContent=pend||'';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+  document.querySelectorAll('[data-ta]').forEach(e=>{const [a,k]=e.dataset.ta.split(':');e.setAttribute(a,T(k))});
+  /* segunda línea bilingüe: en inglés si la página está en español; en español si está en otro idioma */
+  document.querySelectorAll('[data-alt]').forEach(e=>{const o=l===TX.es?TX.en:TX.es;e.textContent=o[e.dataset.alt];e.lang=o._html});
+  $('play').textContent=T(window.__playing?'pause':'play');
+  markers.forEach(([k,el])=>{const p=S.data.places[k];el.textContent=((L().pn_short||{})[k]||PN(k))+(p.fan>=50?' · '+T('fan_marker'):'');el.setAttribute('aria-label',T('open_place',{p:PN(k)}))});
+  ui();
+}
+function ui(){
+  const cur=V[S.v];
+  $('vars').innerHTML=VIDS.map(id=>`<button data-v="${id}" aria-pressed="${id===S.v}">${T('v_'+id)}<span>${V[id].open?T('open'):(S.sub?T('circle_ok'):T('circle'))}</span></button>`).join('');
+  $('ramp').style.background=cur.ramp;
+  $('rl').innerHTML=(cur.lab||T(S.v+'_lab')).map(t=>`<span>${esc(t)}</span>`).join('');
+  $('lgT').textContent=T('h_legend')+' · '+T('v_'+S.v).toUpperCase();
+  const wk=S.data?S.data.weeks:[45,46,47,48,49,50];
+  $('weeks').innerHTML=wk.map(n=>`<button data-w="${n}" aria-pressed="${n===S.w}" ${S.v!=='fu'&&n!==(S.data&&S.data.ultima||50)?'disabled':''}>${n}</button>`).join('');
+  $('wkc').textContent=S.v==='fu'?T('wk_fu',{w:S.w}):T('wk_other');
+  $('words').textContent=T('w_'+S.v);
+  const locked=!cur.open&&!S.sub;
+  $('lock').classList.toggle('on',locked);$('lockT').textContent=T('lock_text',{v:T('v_'+S.v)});
+  $('sub').setAttribute('aria-pressed',S.sub);
+  if(map&&map.getSource('data')) map.getSource('data').updateImage({url:img(),coordinates:S.data.bounds});
+  cards();
+}
+/* Datos reales (generados por robot/construir.py): textos con la semana y la fecha de la escena,
+   y aviso visible cuando no hubo escenas útiles y se muestran los datos del ciclo anterior. */
+function actualizar(d){
+  if(!d.semana)return; /* datos del demo */
+  const w=d.ultima;S.w=w;
+  const f=d.fecha?new Date(d.fecha+'T12:00:00'):null;
+  const fd=l=>f?f.toLocaleDateString(l,{day:'numeric',month:'short',year:'numeric'}):'';
+  const set=(l,o)=>{if(TX[l])Object.assign(TX[l],o)};
+  set('es',{kick:`( Luz & Maritorio ) · Semana ${w} · escena del ${fd('es-CL')}`,wk_fu:`Semana {w} · última imagen útil ${fd('es-CL')}`,wk_other:`Esta variable muestra la semana más reciente (${w})`,circle_week:`CÍRCULO · SEMANA ${w}`});
+  set('en',{kick:`( Light & Maritory ) · Week ${w} · scene of ${fd('en-GB')}`,wk_fu:`Week {w} · last clear image ${fd('en-GB')}`,wk_other:`This variable shows the latest week (${w})`,circle_week:`CIRCLE · WEEK ${w}`});
+  set('fr',{kick:`( Lumière & Maritoire ) · Semaine ${w} · scène du ${fd('fr-FR')}`,wk_fu:`Semaine {w} · dernière image exploitable ${fd('fr-FR')}`,wk_other:`Cette variable montre la semaine la plus récente (${w})`,circle_week:`CERCLE · SEMAINE ${w}`});
+  const dias=f?(Date.now()-f.getTime())/864e5:0;
+  if(dias>8){
+    set('es',{aviso:`Sin escenas útiles esta semana: por falta de imágenes se muestran los datos del ciclo anterior (semana ${w}, escena del ${fd('es-CL')}).`});
+    set('en',{aviso:`No clear scenes this week: data from the previous cycle are shown (week ${w}, scene of ${fd('en-GB')}).`});
+    set('fr',{aviso:`Pas de scène exploitable cette semaine : les données du cycle précédent sont affichées (semaine ${w}, scène du ${fd('fr-FR')}).`});
+    const b=document.createElement('p');b.id='aviso';b.setAttribute('role','status');b.dataset.t='aviso';
+    b.style.cssText='margin:0 0 12px;padding:12px 16px;border:1px solid var(--ink);background:var(--paper,#F3EEE2);font-weight:600';
+    $('map').before(b);
+  }
+}
+function last(a){for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return [a[i],i];return [null,-1]}
+function cards(){
+  if(!S.data)return;
+  const P=S.data.places,i=S.data.weeks.indexOf(S.w);
+  $('cards').innerHTML=Object.entries(P).map(([k,p])=>{
+    const f=p.fu[i],s=p.secchi[i],[lf]=last(p.fu.slice(0,i+1));
+    const c=f??lf;
+    const tr=f==null?T('trend_cloud'):(i>0&&p.fu[i-1]!=null?(f>p.fu[i-1]?T('trend_up'):f<p.fu[i-1]?T('trend_down'):T('trend_same')):T('trend_same'));
+    return `<button class="card" data-p="${k}"><span class="dot" style="background:${FU[c-1]}"></span><strong>${esc(PN(k))}</strong><span class="mono" style="font-size:12px">FU ${c} · ${s??'s/d'} m · ${WL[c-1]} nm</span><span class="ser" style="font-size:17px;color:var(--q)">${esc(tr)}</span>${p.fan>=50?`<span class="mono" style="font-size:12px;color:var(--ink);background:var(--rust);padding:2px 6px">${T('fan_tag')}</span>`:''}</button>`}).join('');
+}
+function place(k){
+  const p=S.data.places[k],W=S.data.weeks,[f,fi]=last(p.fu),sc=p.secchi[fi];
+  const bars=W.map((w,j)=>{const v=p.fu[j];return `<div>${v?'FU '+v:T('clouds')}<i style="height:${v?v*7+10:14}px;background:${v?FU[v-1]:'transparent'};${v?'':'border-style:dashed'}"></i>S${w}</div>`}).join('');
+  const m=[[T('m_chla'),p.chla,'mg/m³'],[T('m_cdom'),p.cdom,'m⁻¹'],[T('m_tsm'),p.tsm,'°C'],[T('m_fan'),p.fan+' %',T('m_fan_u')]];
+  $('dlgB').innerHTML=`<button class="x" aria-label="${T('close')}" data-close>×</button>
+  <span class="mono kick">${Math.abs(p.lat).toFixed(2)}°S ${Math.abs(p.lon).toFixed(2)}°W · ${T('illus')}</span>
+  <h2 style="font-size:44px">${esc(PN(k))}</h2>
+  ${p.fan>=50?`<p style="margin:0;background:var(--deep);border-left:6px solid var(--rust);color:var(--ink);padding:10px 14px">${T('dlg_alert')}</p>`:''}
+  <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end"><span class="dot" style="width:90px;height:90px;background:${FU[f-1]}"></span><div class="num" style="font-size:56px">FU ${f}<small>${T('water_color')}</small></div><div class="num" style="font-size:56px">${WL[f-1]} nm<small>${T('light',{hz:Math.round(hz(f))})}</small></div><div class="num" style="font-size:56px">${sc}<small>${T('transp')}</small></div></div>
+  <p style="margin:0">${esc(L().mean?.[k]??TX.es.mean[k])}</p>
+  <div><h3 class="mono" style="font-size:12px;font-weight:500;margin:0 0 8px">${T('six_weeks')}</h3><div class="hist">${bars}</div></div>
+  <div><h3 class="mono" style="font-size:12px;font-weight:500;margin:0 0 8px">${S.sub?T('circle_week'):T('circle_sub')}</h3><div class="met ${S.sub?'':'blur'}">${m.map(x=>`<div><span style="font-size:13px">${x[0]}</span><b aria-hidden="${!S.sub}">${x[1]}</b><span class="mono" style="font-size:12px;color:var(--q2)">${x[2]}</span></div>`).join('')}</div></div>
+  <p class="mono" style="margin:0;font-size:12px;color:var(--q2)">${T('field')}</p>
+  ${S.sub?'':`<div class="btns" style="margin:0"><a class="btn d" href="#planes" data-close>${T('btn_plans')}</a></div>`}`;
+  $('dlg').showModal();
+}
+function pay(plan){
+  $('dlgB').innerHTML=`<button class="x" aria-label="${T('close')}" data-close>×</button><h2>${esc(T(plan))}</h2><p style="margin:0">${T(plan==='plan4'?'quote_text':plan==='plan5'?'community_text':'pay_text')}</p><div class="btns" style="margin:0">${plan==='plan4'||plan==='plan5'?'':`<button class="btn p" data-sub data-close>${T('pay_sub')}</button>`}<button class="btn" data-close>${T('back')}</button></div>`;
+  $('dlg').showModal();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.lang){S.lang=t.dataset.lang;lang();window.dispatchEvent(new Event('pulso-idioma'));return}
+  if(t.dataset.v){S.v=t.dataset.v;if(S.v!=='fu')S.w=(S.data&&S.data.ultima||50);ui()}
+  else if(t.dataset.w){S.w=+t.dataset.w;ui()}
+  else if(t.dataset.p)place(t.dataset.p);
+  else if(t.dataset.pay)pay(t.dataset.pay);
+  if(t.id==='sub'||t.hasAttribute('data-sub')){S.sub=t.id==='sub'?!S.sub:true;ui()}
+  if(t.hasAttribute('data-close'))$('dlg').close();
+  if(t.dataset.go&&map)map.flyTo({center:[S.data.places[t.dataset.go].lon,S.data.places[t.dataset.go].lat],zoom:6.5});
+});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+
+/* El pulso. Nada aquí es al azar:
+   · cada anillo es un lugar, ordenado por latitud (el más austral al centro);
+   · cada partícula es un instante de las seis semanas; su color es la clase Forel-Ule medida;
+   · el grosor del anillo es la turbidez (más hebras separadas cuanto menor es la transparencia Secchi);
+   · cada anillo ondula a una velocidad proporcional a la frecuencia de su nota;
+   · las semanas con nubes se dibujan en gris y quedan en silencio. */
+{
+const cv=$('ring'),cx=cv.getContext('2d'),N=600,C=N/2;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CLOUD='#BDB6A6';
+let rings=[],ac=null,an=null,buf=null,playing=false,step=-1,nextAt=0,lvl=0,mx=-999,my=-999,head=-Math.PI/2;
+const fill=(a,i)=>a[i]??a[i-1]??a[i+1]??a.find(v=>v!=null);
+function build(){
+  const P=S.data.places,order=Object.keys(P).sort((a,b)=>P[a].lat-P[b].lat);
+  rings=order.map((k,L)=>{const p=P[k];
+    const fu=p.fu.map((v,i)=>fill(p.fu,i)),sec=p.secchi.map((v,i)=>fill(p.secchi,i));
+    const n=280,r0=72+L*27,pts=[];
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2,u=i/n*6,w=Math.floor(u)%6,f=u-Math.floor(u);
+      const v=fu[w]*(1-f)+fu[(w+1)%6]*f,s=sec[w]*(1-f)+sec[(w+1)%6]*f;
+      const spread=Math.min(7,10/s);           /* turbidez: 10/Secchi, tope 7 px por hebra */
+      const strand=(i%5)-2;                     /* cinco hebras por anillo */
+      pts.push({a,v,c:p.fu[w]==null?CLOUD:FU[Math.round(v)-1],j:strand*spread,ox:0,oy:0})}
+    const hzs=fu.map(hz),mean=hzs.reduce((a,b)=>a+b,0)/hzs.length;
+    return {k,r0,pts,fu:p.fu,hz:mean,fan:p.fan}});
+}
+function pluck(f,when,g){const o=ac.createOscillator(),e=ac.createGain();o.type='sine';o.frequency.value=f;
+  e.gain.setValueAtTime(0,when);e.gain.linearRampToValueAtTime(g,when+.02);e.gain.exponentialRampToValueAtTime(.0001,when+1.6);
+  o.connect(e);e.connect(an);o.start(when);o.stop(when+1.7)}
+function tick(){
+  if(!playing||!ac)return;
+  while(nextAt<ac.currentTime+.1){step=(step+1)%6;
+    /* cada lugar suena con la frecuencia de su color esa semana; con nubes, silencio. Con aviso FAN, más fuerte. */
+    rings.forEach((r,L)=>{const v=r.fu[step];if(v!=null)pluck(hz(v),nextAt+L*.06,r.fan>=50?.09:.05)});
+    $('now').textContent=T('playing',{w:S.data.weeks[step]});
+    nextAt+=BEAT/1000}
+}
+$('play').addEventListener('click',async()=>{
+  try{
+    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=512;buf=new Uint8Array(an.fftSize);
+      const m=ac.createGain();m.gain.value=.8;an.connect(m);m.connect(ac.destination)}
+    if(ac.state==='suspended')await ac.resume();
+    playing=!playing;window.__playing=playing;nextAt=ac.currentTime+.05;
+    $('play').setAttribute('aria-pressed',playing);$('play').textContent=T(playing?'pause':'play');
+    if(!playing)$('now').textContent='';
+  }catch(e){$('now').textContent=T('no_sound')}
+});
+window.addEventListener('pulso-idioma',()=>{if(!playing)$('now').textContent='';if(calm)draw(0)});
+function pos(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*N/r.width,(e.clientY-r.top)*N/r.height]}
+cv.addEventListener('pointermove',e=>{[mx,my]=pos(e)});cv.addEventListener('pointerleave',()=>{mx=my=-999});
+function level(){if(!an||!playing)return 0;an.getByteTimeDomainData(buf);let s=0;for(const b of buf){const v=(b-128)/128;s+=v*v}return Math.min(1,Math.sqrt(s/buf.length)*6)}
+function draw(t){
+  tick();lvl+=(level()-lvl)*.2;
+  /* la aguja recorre las semanas al mismo pulso que el sonido */
+  const target=playing&&step>=0?-Math.PI/2+(step+.5)/6*Math.PI*2:-Math.PI/2+(t%CYCLE)/CYCLE*Math.PI*2;
+  head+=((target-head+Math.PI*3)%(Math.PI*2)-Math.PI)*(playing?.08:1);
+  cx.clearRect(0,0,N,N);
+  const breath=calm?0:Math.sin(t/CYCLE*Math.PI*2)*2.5;
+  const XY=[];
+  rings.forEach((r,L)=>{const xy=[],w=r.hz/576/900;
+    r.pts.forEach((q,i)=>{
+      const near=Math.cos(q.a-head);
+      const wob=calm?0:Math.sin(q.a*5+t*w)*2+Math.sin(q.a*11-t*w*.7)*1.6;
+      const amp=lvl*(10+L*4)*Math.max(0,near)**6*Math.sin(q.a*23+t*r.hz/64*Math.PI*2/1000);
+      const rad=r.r0+(q.v-8)*2.4+q.j+wob+breath+amp;
+      let x=C+Math.cos(q.a)*rad,y=C+Math.sin(q.a)*rad;
+      const dx=x-mx,dy=y-my,dd=dx*dx+dy*dy;
+      if(dd<4000){const f=(4000-dd)/4000*18/Math.sqrt(dd+1);q.ox+=(dx*f-q.ox)*.15;q.oy+=(dy*f-q.oy)*.15}else{q.ox*=.9;q.oy*=.9}
+      xy.push([x+q.ox,y+q.oy])});
+    XY.push(xy)});
+  cx.lineWidth=.6;
+  XY.forEach((xy,L)=>{const n=xy.length,o=XY[L+1];
+    for(let i=0;i<n;i+=1){const [x,y]=xy[i];
+      for(const j of [1,5]){const [x2,y2]=xy[(i+j)%n];cx.strokeStyle=`rgba(20,21,22,${j===1?.16:.1})`;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x2,y2);cx.stroke()}
+      if(o&&i%2===0){const [x3,y3]=o[i];if((x3-x)**2+(y3-y)**2<1600){cx.strokeStyle='rgba(20,21,22,.09)';cx.beginPath();cx.moveTo(x,y);cx.lineTo(x3,y3);cx.stroke()}}}});
+  XY.forEach((xy,L)=>{const r=rings[L],every=Math.round(1400/Math.max(1,r.fan));xy.forEach(([x,y],i)=>{const q=r.pts[i],hot=Math.max(0,Math.cos(q.a-head))**20;
+    cx.fillStyle=q.c;cx.beginPath();cx.arc(x,y,1.5+hot*(1.5+lvl*3),0,7);cx.fill();
+    /* aviso FAN: anillos marcados, más seguidos cuanto mayor la probabilidad */
+    if(r.fan>=50&&i%every===0){cx.strokeStyle='#D8572A';cx.lineWidth=1;cx.beginPath();cx.arc(x,y,4.5,0,7);cx.stroke();cx.lineWidth=.6}})});
+  cx.strokeStyle='rgba(20,21,22,.55)';cx.lineWidth=1;cx.beginPath();cx.moveTo(C+Math.cos(head)*54,C+Math.sin(head)*54);cx.lineTo(C+Math.cos(head)*292,C+Math.sin(head)*292);cx.stroke();
+  cx.fillStyle='#141516';cx.font='700 12px "Courier Prime",monospace';cx.textAlign='center';
+  cx.fillText(playing&&step>=0?T('ring_week',{w:S.data.weeks[step]}):T('ring_center'),C,C-4);
+  cx.font='400 11px "Courier Prime",monospace';cx.fillStyle='#4F5357';cx.fillText(T('ring_sub',{n:rings.length}),C,C+13);
+  cx.textAlign='left';cx.font='700 11px "Courier Prime",monospace';
+  rings.forEach((r,L)=>{const y=C-r.r0-6;const nm=PN(r.k);cx.fillStyle='rgba(243,238,226,.88)';const w=cx.measureText(nm).width;cx.fillRect(C+8,y-14,w+6,14);cx.fillStyle='#141516';cx.fillText(nm,C+11,y-3)});
+}
+function loop(t){if(!document.hidden&&rings.length)draw(t);requestAnimationFrame(loop)}
+window.addEventListener('pulso-datos',()=>{build();calm?draw(0):requestAnimationFrame(loop)});
+}
+
+/* Agua viva: cada punto es un píxel del mapa de color de la semana 50, en su lugar real.
+   Una onda los recorre de oeste a este (el sentido de la corriente circumpolar antártica), con el mismo ciclo del pulso.
+   Los recuadros siguen lugares medidos y muestran su lectura. */
+{
+const cv=$('live'),cx=cv.getContext('2d'),N=520,R=N/2;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const im=new Image();im.src=url('fu-50.png');window.addEventListener('pulso-datos',()=>{if(S.data.ultima)im.src=url('fu-'+S.data.ultima+'.png')});
+let land=null,pts=[],mx=-999,my=-999,rip=[];
+const TAGS=['beagle','almirantazgo','estrecho','coloane'];let tags=[];
+const LON0=-74.6,LON1=-65.2,LAT0=-51.6,LAT1=-56.2;
+const merc=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360));
+let geo=null;
+function placeTags(){if(!geo||!S.data)return;tags=TAGS.map(k=>{const p=S.data.places[k],[f]=last(p.fu);return {k,x:geo.X(p.lon),y:geo.Y(p.lat),txt:`FU ${f}`+(p.fan>=50?' · FAN':'')}})}
+window.addEventListener('pulso-datos',placeTags);
+im.onload=()=>{
+  const W=im.naturalWidth,H=im.naturalHeight,o=document.createElement('canvas');o.width=W;o.height=H;
+  const c=o.getContext('2d');c.drawImage(im,0,0);const d=c.getImageData(0,0,W,H).data;
+  const B=[-76.5,-53.5,-65.4,-51.2],yN=merc(B[3]),yS=merc(B[2]);
+  const ix=l=>(l-B[0])/(B[1]-B[0])*W, iy=l=>(yN-merc(l))/(yN-yS)*H;
+  const x0=ix(LON0),x1=ix(LON1),y0=iy(LAT0),y1=iy(LAT1),k=N/(x1-x0),oy=(N-(y1-y0)*k)/2;
+  geo={X:l=>(ix(l)-x0)*k,Y:l=>(iy(l)-y0)*k+oy};
+  for(let y=Math.floor(y0/5)*5+2;y<y1;y+=5)for(let x=Math.floor(x0/5)*5+2;x<x1;x+=5){
+    const i=(y*W+x)*4;if(d[i+3]<200)continue;
+    const px=(x-x0)*k,py=(y-y0)*k+oy;
+    if((px-R)**2+(py-R)**2>(R-6)**2)continue;
+    pts.push({x:px,y:py,c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,ox:0,oy:0});
+  }
+  placeTags();
+  fetch('tierra.json').then(r=>r.json()).then(j=>{const P=new Path2D();
+    for(const f of j.features){const g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+      for(const poly of polys)for(const ring of poly){ring.forEach(([lo,la],n)=>n?P.lineTo(geo.X(lo),geo.Y(la)):P.moveTo(geo.X(lo),geo.Y(la)));P.closePath()}}
+    land=P;if(calm)draw(0)}).catch(()=>{});
+  calm?draw(0):requestAnimationFrame(loop);
+};
+function pos(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*N/r.width,(e.clientY-r.top)*N/r.height]}
+cv.addEventListener('pointermove',e=>{[mx,my]=pos(e)});
+cv.addEventListener('pointerleave',()=>{mx=my=-999});
+cv.addEventListener('pointerdown',e=>{const [a,b]=pos(e);rip.push({x:a,y:b,t:performance.now()})});
+function draw(t){
+  cx.clearRect(0,0,N,N);cx.save();cx.beginPath();cx.arc(R,R,R-1,0,7);cx.clip();
+  cx.fillStyle='#F8F4EA';cx.fillRect(0,0,N,N);
+  if(land){cx.fillStyle='#EDE6D3';cx.fill(land,'evenodd');cx.strokeStyle='#16171A';cx.lineWidth=1;cx.stroke(land)}
+  const ph=t/CYCLE*Math.PI*2,br=1+0.18*Math.sin(ph);
+  rip=rip.filter(r=>t-r.t<2200);
+  for(const q of pts){
+    /* onda de oeste a este: la fase avanza con la longitud */
+    let fx=calm?0:Math.sin(q.x/40-ph)*1.6,fy=calm?0:Math.cos(q.x/40-ph)*1.2;
+    const dx=q.x-mx,dy=q.y-my,dd=dx*dx+dy*dy;
+    if(dd<5200){const f=(5200-dd)/5200*14/Math.sqrt(dd+1);fx+=dx*f;fy+=dy*f}
+    for(const r of rip){const e=(t-r.t)/2200,rad=e*260,ddx=q.x-r.x,ddy=q.y-r.y,dist=Math.hypot(ddx,ddy);const w=Math.exp(-((dist-rad)**2)/300)*(1-e)*9;fx+=ddx/(dist+1)*w;fy+=ddy/(dist+1)*w}
+    q.ox+=(fx-q.ox)*.12;q.oy+=(fy-q.oy)*.12;
+    cx.fillStyle=q.c;cx.beginPath();cx.arc(q.x+q.ox,q.y+q.oy,1.7*br,0,7);cx.fill();
+  }
+  cx.strokeStyle='#141516';cx.fillStyle='#141516';cx.font='700 13px "Courier Prime",monospace';cx.lineWidth=1.2;
+  tags.forEach((g,i)=>{
+    /* el recuadro late con el mismo ciclo; cada uno desfasado una semana */
+    const s=calm?0:Math.sin(ph+i*Math.PI*2/6),w=40+s*6,h=30+s*5,x=g.x-w/2,y=g.y-h/2;
+    cx.strokeRect(x,y,w,h);
+    const lx=x+w+10,ly=y+4;cx.beginPath();cx.moveTo(x+w,y+h/2);cx.lineTo(lx-4,ly+8);cx.stroke();
+    const tw=cx.measureText(g.txt).width;cx.fillStyle='rgba(250,247,239,.92)';cx.fillRect(lx-3,ly-3,tw+8,20);cx.fillStyle='#141516';cx.fillText(g.txt,lx+1,ly+12);
+  });
+  if(!calm){cx.strokeStyle='rgba(20,21,22,.5)';for(const r of rip){const e=(performance.now()-r.t)/2200;cx.globalAlpha=1-e;cx.beginPath();cx.arc(r.x,r.y,e*260,0,7);cx.stroke()}cx.globalAlpha=1}
+  cx.restore();
+}
+function loop(t){if(!document.hidden)draw(t);requestAnimationFrame(loop)}
+}
+/* aparición al hacer scroll */
+{const els=document.querySelectorAll('.rv');
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))els.forEach(e=>e.classList.add('in'));
+ else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});els.forEach(e=>io.observe(e))}}
+
+Promise.all([fetch('datos.json').then(r=>r.json()),fetch('tierra.json').then(r=>r.json())]).then(([data,land])=>{
+  S.data=data;actualizar(data);lang();window.dispatchEvent(new Event('pulso-datos'));
+  if(!window.maplibregl){$('map').innerHTML=`<p style="padding:20px">${T('no_map_lib')}</p>`;return}
+  try{map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#F3EEE2'}}]},bounds:[[-76.5,-65.4],[-53.5,-51.2]],fitBoundsOptions:{padding:16},maxBounds:[[-82,-68],[-48,-48]],attributionControl:{compact:true,customAttribution:'Natural Earth · Copernicus Sentinel-2 (ilustrativo)'},dragRotate:false});
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+  map.on('load',()=>{
+    map.addSource('data',{type:'image',url:img(),coordinates:data.bounds});
+    map.addLayer({id:'data',type:'raster',source:'data',paint:{'raster-fade-duration':250,'raster-resampling':'nearest'}});
+    map.addSource('land',{type:'geojson',data:land});
+    map.addLayer({id:'land',type:'fill',source:'land',paint:{'fill-color':'#EDE6D3'}});
+    map.addLayer({id:'coast',type:'line',source:'land',paint:{'line-color':'#16171A','line-width':0.8}});
+    for(const [k,p] of Object.entries(data.places)){
+      const el=document.createElement('button');el.className='mk'+(p.fan>=50?' r':'');
+      el.addEventListener('click',ev=>{ev.stopPropagation();place(k)});
+      markers.push([k,el]);
+      /* Coloane y Cabo Froward están a 30 km: la etiqueta de Coloane va hacia el oeste para no taparse */
+      const west=k==='coloane';new maplibregl.Marker({element:el,anchor:west?'right':'left',offset:[west?-6:6,0]}).setLngLat([p.lon,p.lat]).addTo(map);
+    }
+    lang();
+  });
+  }catch(err){map=null;$('map').innerHTML=`<p style="padding:20px">${T('no_webgl')}</p>`}
+}).catch(()=>{$('cards').textContent=T('no_data')});
+lang();
+}
+</script>
+</body>
+</html>
