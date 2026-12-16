@@ -101,6 +101,7 @@ footer img{width:56px;height:56px}
   <input type="hidden" name="subject" value="Nueva observación Forel-Ule (%{submissionId})">
   <input type="file" name="foto" accept="image/*" hidden>
   <input type="hidden" name="enviado_desde" id="ua" value="">
+  <input type="hidden" name="forel_ule" id="fuv" value="">
   <p class="hp"><label>No llenar: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
   <fieldset>
@@ -185,13 +186,13 @@ for(let i=0;i<21;i++){
 }
 s+=`<circle id="mid" cx="${C}" cy="${C}" r="${R1-12}" fill="#F8F4EA" stroke="#15191B" stroke-width="1.5"/><text id="midt" x="${C}" y="${C}" text-anchor="middle" dominant-baseline="central" style="font:28px var(--mono);fill:#15191B">FU</text>`;
 svg.innerHTML=s;
-$('grid').innerHTML=FU.map((c,i)=>`<label><input type="radio" name="forel_ule" value="${i+1}" required aria-label="FU ${i+1}"><span style="background:${c}">${i+1}</span></label>`).join('');
+$('grid').innerHTML=FU.map((c,i)=>`<label><input type="radio" name="fu" value="${i+1}" aria-label="FU ${i+1}"><span style="background:${c}">${i+1}</span></label>`).join('');
 const setFU=n=>{
   svg.querySelectorAll('[data-fu]').forEach(e=>e.classList.toggle('on',+e.dataset.fu===n));
   $('mid').setAttribute('fill',FU[n-1]);$('midt').textContent=n;$('midt').style.fill=n<=10?'#fff':'#15191B';
-  $('pick').textContent=`Elegiste FU ${n}.`;
+  $('fuv').value=n;$('pick').textContent=`Elegiste FU ${n}.`;
 };
-svg.addEventListener('click',e=>{const n=+(e.target.dataset||{}).fu;if(!n)return;const r=form.querySelector(`input[name=forel_ule][value="${n}"]`);r.checked=true;setFU(n)});
+svg.addEventListener('click',e=>{const n=+(e.target.dataset||{}).fu;if(!n)return;const r=form.querySelector(`input[name=fu][value="${n}"]`);r.checked=true;setFU(n)});
 $('grid').addEventListener('change',e=>setFU(+e.target.value));
 
 /* ---------- fecha por defecto ---------- */
@@ -272,11 +273,11 @@ $('cam').addEventListener('change',onFile);$('gal').addEventListener('change',on
 /* ---------- Envío ---------- */
 form.addEventListener('submit',async e=>{
   e.preventDefault();const err=$('err');err.textContent='';
-  if(!form.querySelector('input[name=forel_ule]:checked')){err.textContent='Elige un número de la rueda (paso 1).';$('grid').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(!$('fuv').value){err.textContent='Elige un número de la rueda (paso 1).';$('grid').scrollIntoView({behavior:'smooth',block:'center'});return}
   if(!photo){err.textContent='Agrega una fotografía del agua (paso 2).';$('cam').closest('fieldset').scrollIntoView({behavior:'smooth'});return}
   if(!form.reportValidity())return;
   $('ua').value=navigator.userAgent.slice(0,160);
-  const fd=new FormData(form);fd.delete('foto');fd.append('foto',photo,photo.name||'foto.jpg');
+  const fd=new FormData(form);fd.delete('foto');fd.delete('fu');fd.append('foto',photo,photo.name||'foto.jpg');
   const go=$('go');go.disabled=true;go.textContent='Enviando…';
   try{
     const r=await fetch('/',{method:'POST',body:fd});
