@@ -1,0 +1,98 @@
+name: Observaciones ciudadanas
+
+# Lunes 08:00 en Magallanes (11:00 UTC): reúne las observaciones nuevas de la página /observa
+# y abre (o actualiza) un pull request «Observaciones por revisar». Al hacer Merge se publican
+# en el mapa solo las filas con publicar = si. Ver observaciones/README.md.
+on:
+  schedule:
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "observaciones/revision.csv"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: observaciones
+  cancel-in-progress: false
+
+env:
+  RAMA: observaciones/revision
+
+jobs:
+  reunir:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar
+        run: pip install numpy pillow
+
+      - name: Conservar lo que ya decidiste en el pull request abierto
+        run: |
+          if git fetch origin "$RAMA" 2>/dev/null; then
+            git checkout FETCH_HEAD -- observaciones/revision.csv 2>/dev/null || true
+          fi
+
+      - name: Reunir y revisar observaciones nuevas
+        id: reunir
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: python robot/observaciones.py reunir
+
+      - name: Resumen
+        if: always()
+        run: cat observaciones/resumen.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: Abrir o actualizar el pull request
+        if: steps.reunir.outputs.pendientes != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "robot-pulso-austral"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$RAMA"
+          git add observaciones
+          git commit -m "Observaciones por revisar ($(date +%F))" || true
+          git push --force origin "$RAMA"
+          titulo="Observaciones ciudadanas por revisar ($(date +%F))"
+          numero=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:$RAMA" --jq '.[0].number // empty')
+          if [ -z "$numero" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/pulls" -f head="$RAMA" -f base=main \
+              -f title="$titulo" -F body=@observaciones/resumen.md --jq .html_url
+          else
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$numero" \
+              -f title="$titulo" -F body=@observaciones/resumen.md --jq .html_url
+          fi
+
+  # Después del Merge: archiva las decisiones y deja revision.csv vacío para la próxima semana.
+  cerrar:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pillow
+      - run: python robot/observaciones.py cerrar
+      - name: Guardar
+        run: |
+          git add observaciones sitio/observaciones.json
+          git diff --cached --quiet && exit 0
+          git config user.name "robot-pulso-austral"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Observaciones: decisiones archivadas"
+          git push

@@ -8,6 +8,7 @@ Plataforma de Estudio Albedo sobre la calidad del agua en Magallanes y la penín
 | `entrada/` | Tus datos semanales: `sitios.xlsx` + un GeoTIFF por variable. Ver `entrada/README.md`. |
 | `plantillas/` | `sitios_plantilla.xlsx`, la planilla para rellenar cada semana. |
 | `robot/` | `construir.py`: revisa los datos y genera los mapas. Corre solo en GitHub Actions. |
+| `observaciones/` | Observaciones ciudadanas de la página /observa: revisión semanal con pull request. Ver `observaciones/README.md`. |
 
 ## Dos formas de preparar una semana
 
