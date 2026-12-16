@@ -42,6 +42,7 @@ LUGARES = {
     "froward": ("Cabo Froward", -71.30, -53.92),
     "almirantazgo": ("Seno Almirantazgo", -69.30, -54.42),
     "estrecho": ("Estrecho de Magallanes", -70.75, -53.35),
+    "puntaarenas": ("Punta Arenas", -70.77, -53.23),
     "ultima": ("Seno Última Esperanza", -72.75, -51.85),
     "fildes": ("Bahía Fildes", -58.96, -62.20),
     "paraiso": ("Bahía Paraíso", -62.88, -64.86),
