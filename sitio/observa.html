@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registra el color del agua · Pulso austral · Estudio Albedo</title>
+<meta name="description" content="Con el sol a tu espalda, observa el agua y registra el número Forel-Ule del color más cercano, con una fotografía y su ubicación.">
+<meta name="theme-color" content="#F3EEE2">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F3EEE2;--paper:#F8F4EA;--deep:#EAE3D3;--ink:#15191B;--q:#3B4245;--q2:#4E5558;--rust:#D8572A;--fiordo:#1F3A44;--line:rgba(21,25,27,.18);--serif:'Palatino Linotype',Palatino,'Book Antiqua','TeX Gyre Pagella','EB Garamond',Georgia,serif;--mono:'Courier Prime','Courier New',monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--mono);overflow-x:clip}
+a{color:var(--fiordo)}button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--fiordo);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding-inline:clamp(16px,5vw,40px)}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;max-width:1320px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+.logo img{height:44px;width:auto}
+.logo span,.kick,.lab,.btn,.back{font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.logo span{font-size:11px;border-left:1px solid var(--ink);padding-left:10px}
+.back{font-size:11px;color:var(--ink)}
+.kick{font-size:11px;letter-spacing:.14em;color:var(--q2)}
+h1{font:400 clamp(34px,8vw,54px)/1.05 var(--serif);margin:14px 0 10px}
+.motto{font:italic 21px/1.35 var(--serif);color:var(--fiordo);margin:0}
+.intro{padding-block:36px 8px}
+.how{margin:22px 0 0;padding:16px 18px;border:1px solid var(--ink);background:var(--paper);font-size:14px}
+.how b{font-weight:700}
+form{display:flex;flex-direction:column;gap:0;padding-bottom:64px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:30px 0 28px}
+legend{padding:0;display:flex;gap:12px;align-items:baseline;width:100%}
+legend .n{font:400 30px/1 var(--mono)}
+legend .t{font:400 25px/1.2 var(--serif)}
+.help{font-size:13px;color:var(--q);margin:8px 0 0;max-width:60ch}
+.opt{font:12px var(--mono);color:var(--q2);text-transform:uppercase;letter-spacing:.08em}
+/* Rueda Forel-Ule */
+.ringbox{display:flex;justify-content:center;margin-top:18px}
+#ring{width:min(360px,88vw);height:auto;display:block;touch-action:manipulation}
+#ring path{cursor:pointer;stroke:var(--bg);stroke-width:2.5;transition:transform .15s}
+#ring path.on{stroke:var(--ink);stroke-width:3}
+#ring text{font:11px var(--mono);fill:var(--q);pointer-events:none}
+#ring text.on{font-weight:700;fill:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:18px}
+.grid label{position:relative;display:block}
+.grid input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.grid span{display:flex;align-items:flex-end;justify-content:flex-start;min-height:46px;padding:3px 5px;border:1px solid rgba(21,25,27,.35);font:700 12px var(--mono);color:#fff;text-shadow:0 0 3px rgba(0,0,0,.55)}
+.grid input:checked+span{outline:3px solid var(--ink);outline-offset:2px}
+.grid input:focus-visible+span{outline:3px solid var(--fiordo);outline-offset:2px}
+.pick{margin:14px 0 0;font-size:14px;text-align:center;min-height:1.7em}
+/* Foto */
+.file{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:2px;font-size:13px;font-weight:700;border:1px solid var(--ink);background:transparent;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--paper)}
+.btn[disabled]{opacity:.45;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row .btn{flex:1 1 200px}
+.vis{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#prev{display:none;width:100%;max-height:340px;object-fit:contain;border:1px solid var(--ink);background:var(--paper)}
+#prev.on{display:block}
+.st{font-size:13px;color:var(--q);margin:0}
+.st.ok{color:var(--fiordo)}.st.err{color:#9b2f12}
+/* Campos */
+.f{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.lab{font-size:11px;letter-spacing:.12em;color:var(--q2)}
+input[type=text],input[type=email],input[type=number],input[type=datetime-local],textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--ink);border-radius:2px;background:var(--paper);font-size:16px}
+textarea{min-height:96px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:14px}
+.chk input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--fiordo)}
+.hp{display:none}
+.send{border-top:1px solid var(--line);padding-top:28px;display:flex;flex-direction:column;gap:14px}
+.send .btn{width:100%;min-height:56px;font-size:14px}
+.priv{font-size:12px;color:var(--q);margin:0}
+.done{display:none;padding:40px 0 80px;text-align:center}
+.done.on{display:block}
+.done .dot{width:120px;height:120px;border-radius:50%;border:1.5px solid var(--ink);margin:0 auto 20px}
+.done h2{font:400 34px/1.15 var(--serif);margin:0 0 10px}
+.done p{margin:0 auto 22px;max-width:46ch;font-size:15px}
+footer{border-top:1px solid var(--line)}footer .wrap{padding-block:28px;font-size:12px;color:var(--q);display:flex;align-items:center;gap:14px}
+footer img{width:56px;height:56px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/"><img src="/marca/logo.png" alt="Estudio Albedo"><span>Pulso austral</span></a>
+  <a class="back" href="/">← Mapa</a>
+</div></header>
+
+<main class="wrap">
+<section class="intro">
+  <span class="kick">Observación ciudadana · Escala Forel-Ule</span>
+  <h1>Registra el color del agua</h1>
+  <p class="motto">Luz que acompaña al Maritorio</p>
+  <p class="how"><b>Con el sol a tu espalda</b>, observa el agua y registra el número del color más cercano en la rueda de la tarjeta. Mira el agua bajo la superficie, no los reflejos del cielo.</p>
+</section>
+
+<form name="observacion-fu" id="obs" method="POST" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" action="/">
+  <input type="hidden" name="form-name" value="observacion-fu">
+  <input type="hidden" name="subject" value="Nueva observación Forel-Ule (%{submissionId})">
+  <input type="file" name="foto" accept="image/*" hidden>
+  <input type="hidden" name="enviado_desde" id="ua" value="">
+  <p class="hp"><label>No llenar: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+  <fieldset>
+    <legend><span class="n">1</span><span class="t">¿Qué número ves?</span></legend>
+    <p class="help">Toca el color de la rueda que más se parece al agua.</p>
+    <div class="ringbox"><svg id="ring" viewBox="0 0 360 360" aria-hidden="true"></svg></div>
+    <div class="grid" role="radiogroup" aria-label="Número Forel-Ule, de 1 a 21" id="grid"></div>
+    <p class="pick" id="pick" aria-live="polite">Aún no eliges un número.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="n">2</span><span class="t">Una fotografía del agua</span></legend>
+    <p class="help">Si la foto guarda su ubicación, la leemos automáticamente. Puedes tomarla ahora o elegirla de tu galería.</p>
+    <div class="file">
+      <div class="row">
+        <label class="btn p" for="cam">Tomar foto</label>
+        <label class="btn" for="gal">Elegir de la galería</label>
+      </div>
+      <input class="vis" type="file" id="cam" accept="image/*" capture="environment">
+      <input class="vis" type="file" id="gal" accept="image/*">
+      <img id="prev" alt="Vista previa de tu fotografía">
+      <p class="st" id="fst" aria-live="polite"></p>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="n">3</span><span class="t">¿Dónde estás?</span></legend>
+    <p class="help">Usa el GPS de tu teléfono (al pedírtelo, acepta compartir la ubicación) o escribe las coordenadas en grados decimales.</p>
+    <div class="row" style="margin-top:16px"><button type="button" class="btn p" id="gps">Usar mi ubicación</button></div>
+    <p class="st" id="gst" aria-live="polite" style="margin-top:10px"></p>
+    <div class="two">
+      <label class="f"><span class="lab">Latitud</span><input type="number" name="latitud" id="lat" step="any" min="-90" max="90" inputmode="decimal" placeholder="-53.1638" required></label>
+      <label class="f"><span class="lab">Longitud</span><input type="number" name="longitud" id="lon" step="any" min="-180" max="180" inputmode="decimal" placeholder="-70.9171" required></label>
+    </div>
+    <input type="hidden" name="origen_coordenadas" id="src" value="manual">
+    <input type="hidden" name="precision_m" id="acc" value="">
+    <p class="st" id="map"></p>
+    <label class="f"><span class="lab">Nombre del lugar <span class="opt">(opcional)</span></span><input type="text" name="lugar" placeholder="Ej.: Costanera de Punta Arenas" autocomplete="off"></label>
+    <label class="f"><span class="lab">Fecha y hora de la observación</span><input type="datetime-local" name="fecha_hora" id="when" required></label>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="n">4</span><span class="t">Algo más <span class="opt">(opcional)</span></span></legend>
+    <label class="f"><span class="lab">Comentario</span><textarea name="comentario" placeholder="Cielo, viento, oleaje, si había algas, aves, hielo…"></textarea></label>
+    <label class="f"><span class="lab">Tu nombre</span><input type="text" name="nombre" autocomplete="name"></label>
+    <label class="f"><span class="lab">Correo, si quieres que te contemos qué vimos</span><input type="email" name="correo" autocomplete="email"></label>
+    <label class="chk"><input type="checkbox" name="acepto" value="si" required><span>Acepto que Estudio Albedo use esta observación y su fotografía para estudiar el agua de Magallanes. Nada se publica sin revisión, y mi nombre y correo no se publican.</span></label>
+  </fieldset>
+
+  <div class="send">
+    <p class="st err" id="err" aria-live="assertive"></p>
+    <button class="btn p" type="submit" id="go">Enviar observación</button>
+    <p class="priv">Tu observación llega solo a Estudio Albedo. La revisamos antes de sumarla a la plataforma.</p>
+  </div>
+</form>
+
+<section class="done" id="done" aria-live="polite">
+  <div class="dot" id="ddot"></div>
+  <h2>Gracias por mirar el agua</h2>
+  <p id="dtxt">Tu observación llegó a Estudio Albedo. La compararemos con lo que ve el satélite esa semana.</p>
+  <div class="row" style="justify-content:center"><a class="btn p" href="/">Ver el mapa</a><button class="btn" type="button" id="again">Registrar otra</button></div>
+</section>
+</main>
+
+<footer><div class="wrap"><img src="/marca/sello.png" alt=""><span><span style="font:italic 18px var(--serif);color:var(--ink)">Luz que acompaña al Maritorio</span><br>Estudio Albedo · Magallanes</span></div></footer>
+
+<script>
+(()=>{
+/* Colores de la rueda impresa en la tarjeta (FU 1 a 21) */
+const FU=['#2158bc','#316dc5','#327cbb','#4b80a0','#568f96','#6d9298','#698c86','#759e72','#7ba654','#7dae38','#95b645','#94b660','#a5bc76','#aab86d','#adb55f','#a8a965','#ae9f5c','#b3a053','#af8a44','#a46905','#a14d04'];
+const $=id=>document.getElementById(id),form=$('obs');
+let photo=null;
+
+/* ---------- 1. Rueda y cuadrícula ---------- */
+const svg=$('ring'),C=180,R1=88,R2=138,RL=158,gap=1.2;
+const pt=(r,a)=>[C+r*Math.sin(a),C-r*Math.cos(a)];
+let s='';
+for(let i=0;i<21;i++){
+  const a0=(i*360/21+gap/2)*Math.PI/180,a1=((i+1)*360/21-gap/2)*Math.PI/180,am=(a0+a1)/2;
+  const [x0,y0]=pt(R2,a0),[x1,y1]=pt(R2,a1),[x2,y2]=pt(R1,a1),[x3,y3]=pt(R1,a0),[tx,ty]=pt(RL,am);
+  s+=`<path data-fu="${i+1}" fill="${FU[i]}" d="M${x0} ${y0}A${R2} ${R2} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${R1} ${R1} 0 0 0 ${x3} ${y3}Z"/><text data-fu="${i+1}" x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central">${i+1}</text>`;
+}
+s+=`<circle id="mid" cx="${C}" cy="${C}" r="${R1-12}" fill="#F8F4EA" stroke="#15191B" stroke-width="1.5"/><text id="midt" x="${C}" y="${C}" text-anchor="middle" dominant-baseline="central" style="font:28px var(--mono);fill:#15191B">FU</text>`;
+svg.innerHTML=s;
+$('grid').innerHTML=FU.map((c,i)=>`<label><input type="radio" name="forel_ule" value="${i+1}" required aria-label="FU ${i+1}"><span style="background:${c}">${i+1}</span></label>`).join('');
+const setFU=n=>{
+  svg.querySelectorAll('[data-fu]').forEach(e=>e.classList.toggle('on',+e.dataset.fu===n));
+  $('mid').setAttribute('fill',FU[n-1]);$('midt').textContent=n;$('midt').style.fill=n<=10?'#fff':'#15191B';
+  $('pick').textContent=`Elegiste FU ${n}.`;
+};
+svg.addEventListener('click',e=>{const n=+(e.target.dataset||{}).fu;if(!n)return;const r=form.querySelector(`input[name=forel_ule][value="${n}"]`);r.checked=true;setFU(n)});
+$('grid').addEventListener('change',e=>setFU(+e.target.value));
+
+/* ---------- fecha por defecto ---------- */
+const local=d=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+$('when').value=local(new Date());
+
+/* ---------- 3. Coordenadas ---------- */
+const setPos=(la,lo,src,acc)=>{
+  $('lat').value=la.toFixed(6);$('lon').value=lo.toFixed(6);$('src').value=src;$('acc').value=acc!=null?Math.round(acc):'';
+  $('map').innerHTML=`<a href="https://www.openstreetmap.org/?mlat=${la.toFixed(6)}&mlon=${lo.toFixed(6)}#map=13/${la.toFixed(5)}/${lo.toFixed(5)}" target="_blank" rel="noopener">Ver este punto en el mapa ↗</a>`;
+};
+['lat','lon'].forEach(k=>$(k).addEventListener('input',()=>{$('src').value='manual';$('acc').value=''}));
+$('gps').addEventListener('click',()=>{
+  const g=$('gst');
+  if(!navigator.geolocation){g.className='st err';g.textContent='Este navegador no entrega ubicación. Escribe las coordenadas.';return}
+  g.className='st';g.textContent='Buscando tu ubicación…';$('gps').disabled=true;
+  navigator.geolocation.getCurrentPosition(p=>{
+    $('gps').disabled=false;setPos(p.coords.latitude,p.coords.longitude,'gps',p.coords.accuracy);
+    g.className='st ok';g.textContent=`Ubicación tomada del teléfono (±${Math.round(p.coords.accuracy)} m).`;
+  },e=>{
+    $('gps').disabled=false;g.className='st err';
+    g.textContent=e.code===1?'No diste permiso de ubicación. Puedes activarlo en el navegador o escribir las coordenadas.':'No pudimos obtener la ubicación. Intenta de nuevo al aire libre o escribe las coordenadas.';
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
+});
+
+/* ---------- 2. Foto: EXIF (GPS y fecha) + reducción ---------- */
+function exif(buf){
+  const v=new DataView(buf);if(v.byteLength<4||v.getUint16(0)!==0xFFD8)return null;
+  let o=2;
+  while(o+4<v.byteLength){
+    const m=v.getUint16(o),len=v.getUint16(o+2);
+    if(m===0xFFE1&&v.getUint32(o+4)===0x45786966)return tiff(v,o+10);
+    if((m&0xFF00)!==0xFF00||m===0xFFDA)break;o+=2+len;
+  }
+  return null;
+}
+function tiff(v,t){
+  const le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(p,le),u32=p=>v.getUint32(p,le);
+  const ifd=p=>{const n=u16(t+p),e={};for(let i=0;i<n;i++){const q=t+p+2+i*12;e[u16(q)]={type:u16(q+2),count:u32(q+4),off:q+8}}return e};
+  const rat=(e,k)=>{const p=t+u32(e.off)+k*8;return u32(p)/u32(p+4)};
+  const str=e=>{const p=e.count>4?t+u32(e.off):e.off;let s='';for(let i=0;i<e.count-1;i++)s+=String.fromCharCode(v.getUint8(p+i));return s};
+  const r={},i0=ifd(u32(t+4));
+  if(i0[0x8769]){const ex=ifd(u32(i0[0x8769].off));if(ex[0x9003])r.date=str(ex[0x9003])}
+  if(!r.date&&i0[0x0132])r.date=str(i0[0x0132]);
+  if(i0[0x8825]){const g=ifd(u32(i0[0x8825].off));
+    if(g[2]&&g[4]){const dms=e=>rat(e,0)+rat(e,1)/60+rat(e,2)/3600;
+      let la=dms(g[2]),lo=dms(g[4]);
+      if(g[1]&&str({count:2,off:g[1].off})==='S')la=-la;
+      if(g[3]&&str({count:2,off:g[3].off})==='W')lo=-lo;
+      if(isFinite(la)&&isFinite(lo)&&(la||lo))r.gps=[la,lo];}}
+  return r;
+}
+async function shrink(file){
+  try{
+    const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+    const k=Math.min(1,2000/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+    c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+    if(b)return new File([b],(file.name||'foto').replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
+  }catch(e){}
+  return file;
+}
+async function onFile(e){
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const st=$('fst');st.className='st';st.textContent='Leyendo la fotografía…';
+  let info=null;try{info=exif(await f.slice(0,256*1024).arrayBuffer())}catch(_){}
+  photo=await shrink(f);
+  const p=$('prev');p.src=URL.createObjectURL(photo);p.classList.add('on');
+  const msgs=[];
+  if(info&&info.gps){setPos(info.gps[0],info.gps[1],'exif',null);msgs.push('Encontramos la ubicación en la foto.');st.className='st ok'}
+  else msgs.push('La foto no trae ubicación: usa el botón «Usar mi ubicación» o escribe las coordenadas.');
+  if(info&&info.date){const m=info.date.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/);if(m){$('when').value=`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`;msgs.push('Tomamos la fecha y hora de la foto.')}}
+  st.textContent=msgs.join(' ');
+  $('cam').value='';$('gal').value='';
+}
+$('cam').addEventListener('change',onFile);$('gal').addEventListener('change',onFile);
+
+/* ---------- Envío ---------- */
+form.addEventListener('submit',async e=>{
+  e.preventDefault();const err=$('err');err.textContent='';
+  if(!form.querySelector('input[name=forel_ule]:checked')){err.textContent='Elige un número de la rueda (paso 1).';$('grid').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(!photo){err.textContent='Agrega una fotografía del agua (paso 2).';$('cam').closest('fieldset').scrollIntoView({behavior:'smooth'});return}
+  if(!form.reportValidity())return;
+  $('ua').value=navigator.userAgent.slice(0,160);
+  const fd=new FormData(form);fd.delete('foto');fd.append('foto',photo,photo.name||'foto.jpg');
+  const go=$('go');go.disabled=true;go.textContent='Enviando…';
+  try{
+    const r=await fetch('/',{method:'POST',body:fd});
+    if(!r.ok)throw new Error(r.status);
+    const n=+fd.get('forel_ule');$('ddot').style.background=FU[n-1];
+    $('dtxt').textContent=`Registramos FU ${n}. Tu observación llegó a Estudio Albedo y la compararemos con lo que ve el satélite esa semana.`;
+    form.hidden=true;$('done').classList.add('on');window.scrollTo({top:0,behavior:'smooth'});
+  }catch(x){err.textContent='No pudimos enviar la observación. Revisa tu conexión e inténtalo otra vez.'}
+  finally{go.disabled=false;go.textContent='Enviar observación'}
+});
+$('again').addEventListener('click',()=>location.reload());
+})();
+</script>
+</body>
+</html>
